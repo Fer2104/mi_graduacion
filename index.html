@@ -64,6 +64,13 @@ body{flex-direction:column;justify-content:flex-start}
 @keyframes flotaA{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-10px) rotate(.55deg)}}
 @keyframes flotaB{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-9px) rotate(-.5deg)}}
 @media (prefers-reduced-motion:reduce){.gl{animation:none}}
+
+/* ===== Indicador de "hay más abajo" ===== */
+.mas{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:6;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:.55em 1.1em .45em;border:1px solid rgba(241,181,22,.7);border-radius:999px;background:rgba(10,10,10,.78);color:#F1B516;font:600 15px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:0;pointer-events:none;transition:opacity .4s}
+.mas.ver{opacity:1;pointer-events:auto}
+.mas svg{width:18px;height:18px;fill:currentColor;animation:rebote 1.4s ease-in-out infinite}
+@keyframes rebote{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){.mas svg{animation:none}}
 </style>
 </head>
 <body>
@@ -116,6 +123,10 @@ body{flex-direction:column;justify-content:flex-start}
   </div>
   <p class="foot">Sábado 5 de diciembre · 12 del mediodía · Salón Encanto, Pasto</p>
 </section>
+<a class="mas" id="mas" href="#extras" aria-label="Ver más: confirmar asistencia">
+  Desliza para confirmar
+  <svg viewBox="0 0 24 24"><path d="M12 16.5 4.5 9l1.4-1.4L12 13.7l6.1-6.1L19.5 9z"/></svg>
+</a>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <audio id="bgm" src="musica.mp3" loop preload="none"></audio>
 <button class="music" id="music" hidden aria-label="Activar o pausar la música">
@@ -220,6 +231,20 @@ body{flex-direction:column;justify-content:flex-start}
   mb.addEventListener("click", function(){
     if (au.paused){ au.play().then(function(){ mb.classList.add("on"); }).catch(function(){}); }
     else { au.pause(); mb.classList.remove("on"); }
+  });
+
+  /* ====== Indicador "hay más abajo" ====== */
+  var mas = $("mas"), ext = $("extras");
+  setTimeout(function(){ if (window.scrollY < 40) mas.classList.add("ver"); }, 1200);
+  if ("IntersectionObserver" in window){
+    new IntersectionObserver(function(e){
+      if (e[0].isIntersecting) mas.classList.remove("ver");
+      else if (window.scrollY < 40) mas.classList.add("ver");
+    }, {threshold:0.15}).observe(ext);
+  }
+  mas.addEventListener("click", function(e){
+    e.preventDefault();
+    ext.scrollIntoView({behavior:"smooth", block:"start"});
   });
 })();
 </script>
